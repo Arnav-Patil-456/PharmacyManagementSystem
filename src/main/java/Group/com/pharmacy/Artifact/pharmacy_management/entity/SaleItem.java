@@ -1,6 +1,7 @@
 
 package Group.com.pharmacy.Artifact.pharmacy_management.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -17,6 +18,7 @@ public class SaleItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "sale_id")
     private Sale sale;
@@ -72,4 +74,3 @@ public class SaleItem {
         this.unitPrice = unitPrice;
     }
 }
-
