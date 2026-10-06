@@ -10,6 +10,8 @@ import jakarta.persistence.ManyToOne;
 
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 public class PurchaseItem {
 
@@ -17,9 +19,10 @@ public class PurchaseItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    @JoinColumn(name = "purchase_id")
-    private Purchase purchase;
+   @JsonIgnore
+@ManyToOne
+@JoinColumn(name = "purchase_id")
+private Purchase purchase;
 
     @ManyToOne
     @JoinColumn(name = "medicine_id")
