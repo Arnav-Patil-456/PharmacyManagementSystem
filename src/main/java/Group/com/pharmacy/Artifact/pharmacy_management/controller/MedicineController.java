@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/medicines")
 public class MedicineController {
@@ -29,7 +31,7 @@ public class MedicineController {
     }
 
     @PostMapping
-    public Medicine addMedicine(@RequestBody Medicine medicine) {
+public Medicine addMedicine(@Valid @RequestBody Medicine medicine) {
         return medicineService.saveMedicine(medicine);
     }
 
@@ -41,7 +43,7 @@ public class MedicineController {
     @PutMapping("/{id}")
 public Medicine updateMedicine(
         @PathVariable Long id,
-        @RequestBody Medicine medicine) {
+        @Valid @RequestBody Medicine medicine) {
 
     return medicineService.updateMedicine(id, medicine);
 }

@@ -12,6 +12,11 @@ import java.time.LocalDate;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+
 @Entity
 public class Medicine {
 
@@ -19,19 +24,32 @@ public class Medicine {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String medicineName;
-    private String genericName;
-    private String manufacturer;
-    private String batchNumber;
+    @NotBlank
+private String medicineName;
 
-    private LocalDate expiryDate;
+@NotBlank
+private String genericName;
 
-    private BigDecimal purchasePrice;
-    private BigDecimal sellingPrice;
+@NotBlank
+private String manufacturer;
 
-    private Integer quantity;
-    private Integer reorderLevel;
+@NotBlank
+private String batchNumber;
 
+@Future
+private LocalDate expiryDate;
+
+@DecimalMin(value = "0.0", inclusive = false)
+private BigDecimal purchasePrice;
+
+@DecimalMin(value = "0.0", inclusive = false)
+private BigDecimal sellingPrice;
+
+@Min(0)
+private Integer quantity;
+
+@Min(0)
+private Integer reorderLevel;
     public Medicine() {
     }
 
