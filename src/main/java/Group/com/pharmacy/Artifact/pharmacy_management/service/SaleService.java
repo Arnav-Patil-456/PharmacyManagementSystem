@@ -9,6 +9,8 @@ import Group.com.pharmacy.Artifact.pharmacy_management.repository.SaleRepository
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,7 +23,6 @@ public class SaleService {
     public SaleService(
             SaleRepository saleRepository,
             MedicineRepository medicineRepository) {
-
         this.saleRepository = saleRepository;
         this.medicineRepository = medicineRepository;
     }
@@ -29,33 +30,58 @@ public class SaleService {
     @Transactional
     public Sale saveSale(Sale sale) {
 
-        if (sale.getSaleItems() != null) {
+        if (sale.getSaleItems() == null || sale.getSaleItems().isEmpty()) {
+            throw new RuntimeException("A sale must contain at least one item");
+        }
 
-            for (SaleItem item : sale.getSaleItems()) {
+        BigDecimal total = BigDecimal.ZERO;
 
-                Medicine medicine = medicineRepository.findById(
-                        item.getMedicine().getId()
-                ).orElseThrow(() ->
-                        new RuntimeException("Medicine not found"));
+        for (SaleItem item : sale.getSaleItems()) {
 
-                if (item.getQuantity() <= 0) {
-                    throw new RuntimeException(
-                            "Sale quantity must be greater than zero");
-                }
-
-                if (medicine.getQuantity() < item.getQuantity()) {
-                    throw new RuntimeException(
-                            "Insufficient stock for medicine");
-                }
-
-                medicine.setQuantity(
-                        medicine.getQuantity() - item.getQuantity()
-                );
-
-                medicineRepository.save(medicine);
-
-                item.setSale(sale);
+            if (item.getMedicine() == null || item.getMedicine().getId() == null) {
+                throw new RuntimeException("Medicine ID is required");
             }
+
+            if (item.getQuantity() == null || item.getQuantity() <= 0) {
+                throw new RuntimeException("Quantity must be greater than zero");
+            }
+
+            Medicine medicine = medicineRepository.findById(
+                    item.getMedicine().getId()
+            ).orElseThrow(() -> new RuntimeException("Medicine not found"));
+
+            if (medicine.getQuantity() == null ||
+                    medicine.getQuantity() < item.getQuantity()) {
+                throw new RuntimeException(
+                        "Insufficient stock for " + medicine.getMedicineName()
+                );
+            }
+
+            BigDecimal unitPrice = medicine.getSellingPrice();
+
+            if (unitPrice == null || unitPrice.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new RuntimeException("Invalid selling price");
+            }
+
+            item.setMedicine(medicine);
+            item.setUnitPrice(unitPrice);
+            item.setSale(sale);
+
+            total = total.add(
+                    unitPrice.multiply(BigDecimal.valueOf(item.getQuantity()))
+            );
+
+            medicine.setQuantity(
+                    medicine.getQuantity() - item.getQuantity()
+            );
+
+            medicineRepository.save(medicine);
+        }
+
+        sale.setTotalAmount(total);
+
+        if (sale.getSaleDate() == null) {
+            sale.setSaleDate(LocalDate.now());
         }
 
         return saleRepository.save(sale);
@@ -70,13 +96,10 @@ public class SaleService {
     }
 
     public Sale updateSale(Long id, Sale sale) {
-
         Sale existingSale = saleRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Sale not found"));
+                .orElseThrow(() -> new RuntimeException("Sale not found"));
 
         existingSale.setSaleDate(sale.getSaleDate());
-        existingSale.setTotalAmount(sale.getTotalAmount());
         existingSale.setCustomer(sale.getCustomer());
 
         return saleRepository.save(existingSale);
